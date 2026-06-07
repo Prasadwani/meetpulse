@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="MeetPulse is a free native macOS menu bar app that shows beautiful always-on-top meeting and birthday reminders." />
+  <meta name="theme-color" content="#071317" />
+  <meta property="og:title" content="MeetPulse - Never miss the moment" />
+  <meta property="og:description" content="A premium macOS meeting reminder that floats above your work, reads Apple Calendar locally, and keeps you on time." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/meetpulse-icon.png" />
+  <title>MeetPulse - Never miss the moment</title>
+  <style>
+    :root {
+      --ink: #f7fbff;
+      --muted: rgba(247, 251, 255, 0.72);
+      --soft: rgba(247, 251, 255, 0.52);
+      --line: rgba(255, 255, 255, 0.15);
+      --panel: rgba(11, 22, 28, 0.68);
+      --panel-strong: rgba(14, 26, 34, 0.86);
+      --cyan: #26dbff;
+      --blue: #0b8cff;
+      --green: #14f98d;
+      --gold: #ffd45a;
+      --rose: #ff5f7a;
+      --shadow: 0 36px 100px rgba(0, 0, 0, 0.48);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", "Nunito Sans", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(38, 219, 255, 0.26), transparent 30rem),
+        radial-gradient(circle at 80% 12%, rgba(91, 105, 255, 0.22), transparent 28rem),
+        radial-gradient(circle at 72% 78%, rgba(20, 249, 141, 0.13), transparent 26rem),
+        linear-gradient(145deg, #061014 0%, #101820 48%, #150f1a 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.48;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at center, black, transparent 82%);
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 28px 0 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      font-size: 1.1rem;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      box-shadow: 0 12px 32px rgba(38, 219, 255, 0.26);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      padding: 10px 13px;
+      border-radius: 999px;
+    }
+
+    .nav-links a:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(340px, 0.96fr);
+      gap: 36px;
+      align-items: center;
+      min-height: calc(100vh - 96px);
+      padding: 40px 0 80px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--soft);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      backdrop-filter: blur(18px);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(20, 249, 141, 0.55);
+      animation: pulse 2.6s ease-out infinite;
+    }
+
+    h1 {
+      margin: 22px 0 18px;
+      max-width: 760px;
+      font-size: clamp(3.5rem, 8vw, 7.4rem);
+      line-height: 0.88;
+      letter-spacing: -0.085em;
+      text-wrap: balance;
+    }
+
+    .gradient-text {
+      background: linear-gradient(100deg, #ffffff 8%, #99f0ff 42%, #b9c3ff 68%, #ffffff 94%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 13px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 22px;
+      border-radius: 18px;
+      text-decoration: none;
+      font-weight: 950;
+      letter-spacing: -0.03em;
+      border: 1px solid var(--line);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+
+    .button.primary {
+      color: white;
+      background: linear-gradient(135deg, #28d7f5, #087cff 56%, #5a67ff);
+      box-shadow: 0 18px 44px rgba(8, 124, 255, 0.34);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .button.secondary { background: rgba(255, 255, 255, 0.08); }
+
+    .button.donate {
+      color: #161104;
+      background: linear-gradient(135deg, #ffe58b, #ffbf32);
+      box-shadow: 0 18px 44px rgba(255, 191, 50, 0.16);
+    }
+
+    .fineprint {
+      margin-top: 16px;
+      color: rgba(247, 251, 255, 0.54);
+      font-size: 0.93rem;
+      font-weight: 750;
+    }
+
+    .mock-wrap {
+      position: relative;
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orb {
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(38, 219, 255, 0.3), transparent 68%);
+      filter: blur(4px);
+      animation: float 7s ease-in-out infinite;
+    }
+
+    .reminder {
+      position: relative;
+      width: min(100%, 520px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 34px;
+      padding: 24px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)),
+        rgba(9, 18, 24, 0.72);
+      box-shadow: var(--shadow), inset 0 1px rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(28px) saturate(150%);
+      animation: rise 850ms cubic-bezier(.2, .9, .2, 1) both;
+    }
+
+    .reminder::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(38, 219, 255, 0.85), rgba(91, 105, 255, 0.2), rgba(20, 249, 141, 0.45));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .reminder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--soft);
+      font-weight: 900;
+    }
+
+    .icon-bubble {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(38, 219, 255, 0.24), rgba(8, 124, 255, 0.18));
+      color: var(--cyan);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #041014;
+      background: linear-gradient(135deg, #80f2ff, #38d7ff);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 950;
+      box-shadow: 0 0 34px rgba(38, 219, 255, 0.24);
+    }
+
+    .reminder h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3.5vw, 2.55rem);
+      line-height: 1.04;
+      letter-spacing: -0.06em;
+    }
+
+    .meta {
+      margin: 14px 0 24px;
+      color: var(--muted);
+      font-size: 1.04rem;
+      font-weight: 800;
+    }
+
+    .reminder-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr;
+      gap: 10px;
+    }
+
+    .mini-button {
+      min-height: 48px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font: inherit;
+      font-weight: 950;
+    }
+
+    .mini-button.join {
+      color: white;
+      border: 0;
+      background: linear-gradient(135deg, #19d1f2, #057cff);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 12px 0 84px;
+    }
+
+    .card, .support {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.075);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(22px);
+    }
+
+    .card {
+      min-height: 210px;
+      padding: 24px;
+    }
+
+    .card .symbol {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 1.4rem;
+    }
+
+    .card h3, .support h2 {
+      margin: 0 0 10px;
+      letter-spacing: -0.045em;
+      font-size: 1.45rem;
+    }
+
+    .card p, .support p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-weight: 750;
+    }
+
+    .support {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      align-items: center;
+      padding: 28px;
+      margin-bottom: 72px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 212, 90, 0.18), transparent 28rem),
+        rgba(255, 255, 255, 0.075);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 0 34px;
+      color: rgba(247, 251, 255, 0.58);
+      font-size: 0.95rem;
+      font-weight: 750;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 13px rgba(20, 249, 141, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(20, 249, 141, 0); }
+    }
+
+    @keyframes float {
+      50% { transform: translate3d(16px, -18px, 0) scale(1.04); }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(34px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 34px; }
+      .mock-wrap { min-height: 460px; }
+      .features { grid-template-columns: 1fr; }
+      .support { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      .nav { align-items: flex-start; }
+      .nav-links { display: none; }
+      h1 { font-size: 4rem; }
+      .actions, .button { width: 100%; }
+      .reminder { border-radius: 28px; padding: 20px; }
+      .reminder-actions { grid-template-columns: 1fr; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="MeetPulse home">
+        <img src="assets/meetpulse-icon.png" alt="MeetPulse icon" />
+        <span>MeetPulse</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#support">Support</a>
+        <a href="mailto:prasad.online@gmail.com">Contact</a>
+      </div>
+    </nav>
+
+    <main id="top" class="hero">
+      <section aria-labelledby="hero-title">
+        <div class="eyebrow"><span class="pulse-dot"></span> Free native macOS app</div>
+        <h1 id="hero-title"><span class="gradient-text">Never miss the moment.</span></h1>
+        <p class="lead">MeetPulse sits quietly in your menu bar, reads Apple Calendar locally, and shows a beautiful always-on-top reminder before meetings, birthdays, and moments that deserve your attention.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Prasadwani/meetpulse/releases/download/v1.1.0-beta.1/MeetPulse-v1.1.0-beta.1-macOS.zip">Download for macOS</a>
+          <a class="button donate" href="https://github.com/sponsors/Prasadwani">Support $5</a>
+        </div>
+        <p class="fineprint">Beta download: v1.1.0-beta.1. Free forever for personal use. No cloud, no analytics, no account.</p>
+      </section>
+
+      <section class="mock-wrap" aria-label="MeetPulse reminder preview">
+        <div class="orb"></div>
+        <article class="reminder">
+          <div class="reminder-top">
+            <div class="badge"><span class="icon-bubble">◷</span><span>Meeting Pulse</span></div>
+            <div class="countdown">Starts in 2 min</div>
+          </div>
+          <h2>Architecture Review is almost here</h2>
+          <p class="meta">10:30 AM - 11:00 AM · Product Calendar</p>
+          <div class="reminder-actions" aria-hidden="true">
+            <button class="mini-button join">Join Meeting</button>
+            <button class="mini-button">Snooze</button>
+            <button class="mini-button">Dismiss</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <section id="features" class="features" aria-label="MeetPulse features">
+      <article class="card">
+        <div class="symbol">✦</div>
+        <h3>Polished reminders</h3>
+        <p>Glass-style overlays, smooth motion, urgent states, and clear Join, Snooze, and Dismiss actions.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">⌁</div>
+        <h3>Local by design</h3>
+        <p>Calendar data stays on your Mac. MeetPulse does not upload, share, track, or analyze your events.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">☀</div>
+        <h3>Birthday Pulse</h3>
+        <p>Gentle birthday nudges during the day, so you can wish people without getting spammed by alerts.</p>
+      </article>
+    </section>
+
+    <section id="support" class="support" aria-labelledby="support-title">
+      <div>
+        <h2 id="support-title">Free app. Optional support.</h2>
+        <p>If MeetPulse saves you from a missed meeting, you can support future development with a small $5 sponsorship. Feedback, bugs, and feature ideas are always welcome at <a href="mailto:prasad.online@gmail.com">prasad.online@gmail.com</a>.</p>
+      </div>
+      <a class="button donate" href="https://github.com/sponsors/Prasadwani">Support $5</a>
+    </section>
+
+    <footer>
+      <span>Built by Prasad</span>
+      <span><a href="mailto:prasad.online@gmail.com">prasad.online@gmail.com</a></span>
+    </footer>
+  </div>
+</body>
+</html>
