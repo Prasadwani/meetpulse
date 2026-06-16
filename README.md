@@ -4,7 +4,7 @@
 
 MeetPulse is a free personal macOS menu bar app built by Prasad. It reads Apple Calendar locally on your Mac and shows polished always-on-top reminders before meetings, plus gentle Birthday Pulse reminders.
 
-[Download MeetPulse](https://github.com/Prasadwani/meetpulse/releases/download/v1.1.0-beta.2/MeetPulse-v1.1.0-beta.2-macOS.zip) · [Website](https://prasadwani.github.io/meetpulse/) · [Support $5](https://github.com/sponsors/Prasadwani)
+[Download MeetPulse](https://github.com/Prasadwani/meetpulse/releases/download/v1.1.0-beta.3/MeetPulse-v1.1.0-beta.3-macOS.zip) · [Website](https://prasadwani.github.io/meetpulse/) · [Support $5](https://github.com/sponsors/Prasadwani)
 
 ## Why MeetPulse?
 
@@ -23,19 +23,19 @@ macOS Calendar reminders are easy to miss when you are focused. MeetPulse is int
 Latest beta:
 
 ```text
-v1.1.0-beta.2
+v1.1.0-beta.3
 ```
 
 Direct download:
 
 ```text
-https://github.com/Prasadwani/meetpulse/releases/download/v1.1.0-beta.2/MeetPulse-v1.1.0-beta.2-macOS.zip
+https://github.com/Prasadwani/meetpulse/releases/download/v1.1.0-beta.3/MeetPulse-v1.1.0-beta.3-macOS.zip
 ```
 
 SHA-256:
 
 ```text
-80bbdd35b6286f919a2c7227166b1d1d7469e2139f228a9c48ed5193959a5f62
+562105ea6e50039c612da0e4523990f5b76007c7db7c56eb8e226e088ef7296c
 ```
 
 ## Beta Install Note
